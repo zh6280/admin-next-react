@@ -1,0 +1,24 @@
+{
+  "name": "admin-react",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "build:dev": "vp build --mode development",
+    "build:staging": "vp build --mode staging",
+    "preview": "vp preview"
+  },
+  "dependencies": {
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  },
+  "devDependencies": {
+    "@admin-next-react/build-config": "workspace:*",
+    "@admin-next-react/tsconfig": "workspace:*",
+    "@vitejs/plugin-react": "catalog:react",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,32 @@
+packages:
+  - apps/**
+  - packages/*
+  - tooling/build
+  - tooling/tsconfig
+
+catalogMode: prefer
+
+# 版本管理边界（AN-28）：
+#   - Vite+ 使用项目级本地 CLI（根 devDependencies 的 vite-plus），不使用全局 vp；
+#   - Node / pnpm 版本以 nvm 安装的 Node.js 环境为准；
+#   - 本文件不配置 runtimeOnFail / pmOnFail；
+#   - devEngines.packageManager.onFail=download：版本不匹配时允许 pnpm 自动下载；日常仍以 nvm 环境为准。
+
+# 默认 catalog：各 app 共用且应保持一致的依赖版本
+catalog:
+  "@types/node": ^26.6.11
+  typescript: ~7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
+
+# 具名 catalog：仅放各 app「私有」或「需偏离默认基准」的依赖
+# 引用方式：package.json 中写 "catalog:react"
+catalogs:
+  react:
+    "@types/react": ^19.3.3
+    "@types/react-dom": ^19.3.0
+    "@vitejs/plugin-react": ^6.3.0
+    react: ^19.3.1
+    react-dom: ^19.3.1
+overrides:
+  vite@*: "catalog:"

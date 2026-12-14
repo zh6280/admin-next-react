@@ -1,0 +1,16 @@
+// 共享构建配置包自身的类型检查配置。
+// 该包以 TS 源码形式被各 app 的 vite.config.ts 引用（exports 指向 ./index.ts），
+// 因此这里只需要 noEmit 的检查配置，不产出声明文件。
+{
+  "extends": "@admin-next-react/tsconfig/node.json",
+  "compilerOptions": {
+    "composite": true,
+    // 构建配置由 Vite 打包执行，使用 bundler 解析。
+    "module": "preserve",
+    "moduleResolution": "bundler",
+
+    // 与 app 侧一致，把增量信息放进 node_modules/.tmp。
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo"
+  },
+  "include": ["index.ts", "index.test.ts", "output-dir.ts"]
+}

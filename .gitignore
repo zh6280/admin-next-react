@@ -1,0 +1,57 @@
+# ==============================================================================
+# 全仓库统一 .gitignore（monorepo 单一来源）
+# 说明：不带前导斜杠的规则会对所有子目录（含 apps/**、packages/**、tooling/**）生效，
+#       因此各 app / 子包不再单独维护 .gitignore，规则一律收拢到此处。
+# ==============================================================================
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 依赖
+node_modules
+
+# 构建产物
+dist
+dist-ssr
+
+# 测试 / 覆盖率产物
+coverage
+__screenshots__/
+.vitest/
+
+# TypeScript 增量信息 / 各类缓存
+*.tsbuildinfo
+.eslintcache
+
+# Cypress（如启用；**/ 前缀使其匹配任意 app 下的对应目录）
+**/cypress/videos/
+**/cypress/screenshots/
+
+# Vite 生成的临时文件
+*.timestamp-*-*.mjs
+
+# 本地覆盖（含密钥的本地配置，切勿提交）
+*.local
+
+# 编辑器目录与文件
+# .vscode 内容默认忽略；extensions.json 在任意层级都提交，
+# settings.json 仅提交根目录这一份（各 app 的 .vscode/settings.json 保持忽略）
+**/.vscode/*
+!**/.vscode/extensions.json
+!/.vscode/settings.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Claude Code 本地运行状态、工作树与配置
+.claude/

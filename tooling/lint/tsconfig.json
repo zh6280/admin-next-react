@@ -1,0 +1,12 @@
+{
+  "extends": "@admin-next-react/tsconfig/node.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "./node_modules/.tmp/types",
+    "noEmit": false
+  },
+  "include": ["**/*.ts"]
+}

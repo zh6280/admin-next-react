@@ -1,0 +1,16 @@
+{
+  "name": "@admin-next-react/build-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "vite-plus": "catalog:"
+  },
+  "devDependencies": {
+    "@admin-next-react/tsconfig": "workspace:*",
+    "@types/node": "catalog:"
+  }
+}

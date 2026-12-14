@@ -1,0 +1,22 @@
+# EditorConfig — 与根 vite.config.ts 的 fmt 块保持一致
+# oxfmt 是格式化的最终依据；本文件为未装 oxc 插件的编辑器/工具兜底
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 100
+
+[*.json]
+indent_size = 2
+
+[*.md]
+# 与 fmt.overrides 中 *.md 的 printWidth=120 / proseWrap=preserve 对齐；
+# Markdown 行尾双空格是硬换行，不能被裁掉
+max_line_length = 120
+trim_trailing_whitespace = false
