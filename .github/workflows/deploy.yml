@@ -115,6 +115,6 @@ jobs:
           ./coscli config set --secret_id "$SECRET_ID" --secret_key "$SECRET_KEY"
           ./coscli config add -b "$BUCKET" -r "$REGION" -a deploy-bucket
 
-      # 同步构建产物到 COS 根目录。--delete 会删除目标位置已不存在于本地产物的文件。
+      # 同步构建产物到 COS 根目录下的 react/ 目录。--delete 会删除目标位置已不存在于本地产物的文件。
       - name: Sync build output to COS
-        run: ./coscli sync apps/website/admin-react/dist/ cos://deploy-bucket/ -r --delete --force
+        run: ./coscli sync apps/website/admin-react/dist/ cos://deploy-bucket/react/ -r --delete --force
