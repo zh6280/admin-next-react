@@ -53,18 +53,18 @@ pnpm exec vp run dev:app
 
 ## 常用命令
 
-| 命令                                   | 说明                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 命令                                 | 说明                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `pnpm exec vp run dev:app`           | 先执行完整门禁，再启动 React app                                                            |
-| `pnpm exec vp check`                   | fmt + lint（typecheck 由 `typecheck` / `check:tooling` 负责）                               |
-| `pnpm exec vp run check:packages`      | 校验 packages/* 的检查入口并执行                                                            |
-| `pnpm exec vp run typecheck`           | 类型检查（tsconfig.solution.json 引用的所有项目）                                           |
+| `pnpm exec vp check`                 | fmt + lint（typecheck 由 `typecheck` / `check:tooling` 负责）                               |
+| `pnpm exec vp run check:packages`    | 校验 packages/* 的检查入口并执行                                                            |
+| `pnpm exec vp run typecheck`         | 类型检查（tsconfig.solution.json 引用的所有项目）                                           |
 | `pnpm exec vp run build:app`         | 先执行完整门禁，再构建 React（production）                                                  |
 | `pnpm exec vp run build:app:dev`     | 先执行完整门禁，再构建 React（development，`.env.development`）                             |
 | `pnpm exec vp run build:app:staging` | 先执行完整门禁，再构建 React（staging，`.env.staging`）                                     |
-| `pnpm exec vp run lint:config`         | 校验 Oxlint/Oxfmt 配置与 schema（含 options/settings）                                      |
-| `pnpm exec vp test --run tooling`      | 运行 tooling 下的构建配置与 schema 校验器测试                                               |
-| `pnpm exec vp run ready`               | 完整门禁：严格依赖、fmt/lint、配置、packages、workspace 类型检查和 tooling 测试，不构建产物 |
+| `pnpm exec vp run lint:config`       | 校验 Oxlint/Oxfmt 配置与 schema（含 options/settings）                                      |
+| `pnpm exec vp test --run tooling`    | 运行 tooling 下的构建配置与 schema 校验器测试                                               |
+| `pnpm exec vp run ready`             | 完整门禁：严格依赖、fmt/lint、配置、packages、workspace 类型检查和 tooling 测试，不构建产物 |
 
 > `ready` 只负责门禁检查，不生成构建产物。所有 `build:app*` 命令都会先执行 `ready`；任一门禁失败时，构建不会继续。`check` 覆盖格式与 lint，`check:tooling` 覆盖 solution references 校验、workspace 类型检查和 tooling 测试。
 

@@ -4,8 +4,8 @@
 
 ## 日常开发
 
-| 命令                                   | 作用                                                             |
-| -------------------------------------- | ---------------------------------------------------------------- |
+| 命令                                 | 作用                                                             |
+| ------------------------------------ | ---------------------------------------------------------------- |
 | `pnpm exec vp run dev:app`           | 先运行 `ready` 门禁；全部检查通过后启动 React app 的开发服务器。 |
 | `pnpm exec vp run build:app`         | 先运行 `ready` 门禁；通过后生成 production 构建产物。            |
 | `pnpm exec vp run build:app:dev`     | 先运行 `ready` 门禁；通过后以 development 模式构建。             |
@@ -35,9 +35,9 @@ pnpm exec vp run ready
 
 | 命令                              | 作用                                                                         |
 | --------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm exec vp fmt`                  | 按 Oxfmt 配置自动格式化文件并写回。                                          |
-| `pnpm exec vp check`                | 运行格式检查和 lint；lint 只报告问题，不自动修复。                           |
-| `pnpm exec vp run lint:config`      | 校验 lint/formatter 配置中的规则名、级别和选项。                             |
+| `pnpm exec vp fmt`                | 按 Oxfmt 配置自动格式化文件并写回。                                          |
+| `pnpm exec vp check`              | 运行格式检查和 lint；lint 只报告问题，不自动修复。                           |
+| `pnpm exec vp run lint:config`    | 校验 lint/formatter 配置中的规则名、级别和选项。                             |
 | `pnpm exec vp run check:packages` | 校验 `packages/*` 的结构和检查入口，然后执行各包的 `check`。                 |
 | `pnpm exec vp run check:tooling`  | 执行 TypeScript solution 检查和 tooling 测试。                               |
 | `pnpm exec vp run typecheck`      | 先校验 tsconfig project references，再运行 `tsc -b tsconfig.solution.json`。 |
