@@ -21,12 +21,12 @@
 本项目使用项目级本地 CLI（根 `devDependencies` 的 `vite-plus`），只需使用 `pnpm exec vp`；全局 `vp` 非必需。
 
 - 安装：`pnpm install`
-- 开发：`pnpm exec vp run dev:react`
+- 开发：`pnpm exec vp run dev:app`（先串行执行 `ready` 门禁）
 - 检查：`pnpm exec vp check`
 - 共享包检查：`pnpm exec vp run check:packages`（校验包内检查入口并执行）
 - Tooling 检查：`pnpm exec vp run check:tooling`（typecheck + 测试）
 - `typecheck` 使用根 `tsconfig.solution.json` 的 project references 汇总 app、根配置与 tooling；新增 TypeScript 项目时必须登记到 solution references。
-- React 构建：`build:react` / `build:react:dev` / `build:react:staging`
+- React 构建：`build:app` / `build:app:dev` / `build:app:staging`（每个构建命令先串行执行 `ready` 门禁）
 - 配置校验：`pnpm exec vp run lint:config`（规则名、严重级别、rule options、linter options 与 settings）
 - 测试：`pnpm exec vp test --run tooling`（构建配置 + lint schema 校验器）
 
@@ -89,7 +89,7 @@
 | AN-33 | P2     | 按设计保留 | preview 与 dev 端口独立。                                                                                                                                                                                                          |
 | AN-34 | P2     | 已修复     | staging 改为 `hidden`，避免源码随 bundle 下发；需要内联时用 `ADMIN_NEXT_REACT_BUILD_SOURCEMAP=inline` 覆盖。                                                                                                                       |
 | AN-35 | P2     | 已验证关闭 | 手动验证通过。                                                                                                                                                                                                                     |
-| AN-36 | P2     | 已修复     | `deps:add:shared` / `deps:add:dev:shared` 已收敛到单 app filter。                                                                                                                                                                  |
+| AN-36 | P2     | 已调整     | 依赖添加脚本按当前单 app 简化为 `deps:add` / `deps:add:dev`；统一使用默认 catalog。                                                                                                                                                |
 | AN-37 | P2     | 已修复     | app 显式声明 `vite-plus`，脚本不再依赖根 `.bin`。                                                                                                                                                                                  |
 | AN-38 | P2     | 已修复     | schema 关键节点缺失时 fail-fast，并补充测试。                                                                                                                                                                                      |
 | AN-39 | P2     | 已修复     | 移除 AGENTS.md 的通用 Vite+ 迁移指令。                                                                                                                                                                                             |
@@ -112,7 +112,7 @@
 | AN-56 | P1     | 已修复     | lint 输出目录读取进程环境配置，与构建命令保持一致；mode-specific 输出目录由构建前统一注入。                                                                                                                                        |
 | AN-57 | P1     | 已修复     | `.npmrc` 采用严格 peer 依赖基线。                                                                                                                                                                                                  |
 | AN-58 | P2     | 已补充说明 | app 保留 `vite` 以满足 React 插件 peer；Vite+ API 仍由共享配置包统一提供。                                                                                                                                                         |
-| AN-59 | P2     | 已修复     | `ready` 明确设计为完整门禁，任一步骤失败即阻断。                                                                                                                                                                                   |
+| AN-59 | P2     | 已调整     | `ready` 只执行门禁检查；所有构建模式在实际构建前串行执行 `ready`。                                                                                                                                                                 |
 | AN-60 | P2     | 忽略       | `packages/*` 仍在建设中，暂不统一补充文档。                                                                                                                                                                                        |
 | AN-61 | P2     | 已补充说明 | `check:packages` 只负责扫描 `packages/*`，apps/tooling 由各自门禁覆盖。                                                                                                                                                            |
 | AN-62 | P2     | 已补充说明 | `tsconfig.json` 是目录级 solution 项目入口，`tsconfig.app.json` / `tsconfig.node.json` 是其子项目。                                                                                                                                |
@@ -137,4 +137,4 @@
 
 修复约定：提交信息或 PR 标题引用 `AN-xx`，例如 `fix(AN-27): ...`。
 
-验证：`ready` 已完整通过（严格 peer 安装、fmt/lint、配置 schema、packages 检查、solution references、workspace 类型检查、tooling 测试和 React production build 均通过）；当前仅保留一条非阻断 `react-perf` warning。
+验证：`ready` 已完整通过（严格 peer 安装、格式与 lint、配置 schema、packages 检查、solution references、workspace 类型检查和 tooling 测试均通过）；生产构建由 `build:app` 在 `ready` 成功后执行；当前仅保留一条非阻断 `react-perf` warning。

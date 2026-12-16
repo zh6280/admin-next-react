@@ -40,8 +40,10 @@ Vite+ 驱动的开源后台管理模板 monorepo，专注 React 19 技术栈。�
 
 ```bash
 pnpm install
-pnpm exec vp run dev:react
+pnpm exec vp run dev:app
 ```
+
+`dev:app` 会先执行 `ready` 门禁，通过后再启动开发服务器。
 
 | App         | dev 端口 | preview 端口 | base      |
 | ----------- | -------- | ------------ | --------- |
@@ -51,20 +53,20 @@ pnpm exec vp run dev:react
 
 ## 常用命令
 
-| 命令                                   | 说明                                                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm exec vp run dev:react`           | 启动 React app                                                                                          |
-| `pnpm exec vp check`                   | fmt + lint（typecheck 由 `typecheck` / `check:tooling` 负责）                                           |
-| `pnpm exec vp run check:packages`      | 校验 packages/* 的检查入口并执行                                                                        |
-| `pnpm exec vp run typecheck`           | 类型检查（tsconfig.solution.json 引用的所有项目）                                                       |
-| `pnpm exec vp run build:react`         | 构建 React（production）                                                                                |
-| `pnpm exec vp run build:react:dev`     | 构建 React（development，`.env.development`）                                                           |
-| `pnpm exec vp run build:react:staging` | 构建 React（staging，`.env.staging`）                                                                   |
-| `pnpm exec vp run lint:config`         | 校验 Oxlint/Oxfmt 配置与 schema（含 options/settings）                                                  |
-| `pnpm exec vp test --run tooling`      | 运行 tooling 下的构建配置与 schema 校验器测试                                                           |
-| `pnpm exec vp run ready`               | 完整门禁：严格依赖、fmt/lint、配置、packages、workspace 类型检查、tooling 测试和 React production build |
+| 命令                                 | 说明                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `pnpm exec vp run dev:app`           | 先执行完整门禁，再启动 React app                                                            |
+| `pnpm exec vp check`                 | fmt + lint（typecheck 由 `typecheck` / `check:tooling` 负责）                               |
+| `pnpm exec vp run check:packages`    | 校验 packages/* 的检查入口并执行                                                            |
+| `pnpm exec vp run typecheck`         | 类型检查（tsconfig.solution.json 引用的所有项目）                                           |
+| `pnpm exec vp run build:app`         | 先执行完整门禁，再构建 React（production）                                                  |
+| `pnpm exec vp run build:app:dev`     | 先执行完整门禁，再构建 React（development，`.env.development`）                             |
+| `pnpm exec vp run build:app:staging` | 先执行完整门禁，再构建 React（staging，`.env.staging`）                                     |
+| `pnpm exec vp run lint:config`       | 校验 Oxlint/Oxfmt 配置与 schema（含 options/settings）                                      |
+| `pnpm exec vp test --run tooling`    | 运行 tooling 下的构建配置与 schema 校验器测试                                               |
+| `pnpm exec vp run ready`             | 完整门禁：严格依赖、fmt/lint、配置、packages、workspace 类型检查和 tooling 测试，不构建产物 |
 
-> `ready` 设计为完整门禁：依次执行严格 peer 依赖安装、`check`、`lint:config`、`check:packages`、`check:tooling` 和 React production build；任何步骤失败都会阻断流程。`check` 覆盖格式与 lint，`check:tooling` 覆盖 solution references 校验、workspace 类型检查和 tooling 测试。
+> `ready` 只负责门禁检查，不生成构建产物。所有 `build:app*` 命令都会先执行 `ready`；任一门禁失败时，构建不会继续。`check` 覆盖格式与 lint，`check:tooling` 覆盖 solution references 校验、workspace 类型检查和 tooling 测试。
 
 补充检查入口：
 
@@ -73,18 +75,18 @@ pnpm exec vp run dev:react
 
 ## 构建模式
 
-- `vp run ready`：production 模式，构建 React。
-- `vp run build:react`：构建 React（production）。根任务会先执行完整 workspace 类型检查。
-- `vp run build:react:dev`：构建 React（development，读取 `.env.development`）。根任务会先执行完整 workspace 类型检查。
-- `vp run build:react:staging`：构建 React（staging，读取 `.env.staging`）。根任务会先执行完整 workspace 类型检查。
-- 构建与 `ready` 使用 `--fail-if-no-match`，没有匹配的 app 时直接失败，不会静默跳过。
+- `vp run ready`：只运行完整门禁检查，不生成构建产物。
+- `vp run build:app`：先运行 `ready`，再构建 React（production）。
+- `vp run build:app:dev`：先运行 `ready`，再构建 React（development，读取 `.env.development`）。
+- `vp run build:app:staging`：先运行 `ready`，再构建 React（staging，读取 `.env.staging`）。
+- 各构建命令使用 `--fail-if-no-match`，没有匹配的 app 时直接失败，不会静默跳过。
 - sourcemap 默认按 mode 分档：production 不生成、staging `hidden`、development 全量；可用 `ADMIN_NEXT_REACT_BUILD_SOURCEMAP`（`hidden` / `inline` / `true` / `false`）覆盖。
 - `packages/*` 以 TS 源码直接消费，不单独构建；每个包必须声明 `check` 脚本或 Vite Task `check`，并在 `package.json` 的 `adminNextReact.runtime` 声明 `browser` 或 `node`，由 lint 应用对应的运行环境约束。当前 `check:packages` 只负责扫描 `packages/*`，不负责 `apps/**` 或 `tooling/*`。
 - `typecheck` 覆盖所有 TypeScript project references：app、根配置与 tooling；新增 app 或 tooling TypeScript 项目时，将其加入根 `tsconfig.solution.json` 的 references。`check:tooling` 在此基础上运行 `vp test --run tooling`，`ready` 会一并校验；自定义输出目录（`ADMIN_NEXT_REACT_OUT_DIR`）由 lint/fmt 自动读取并复用构建侧路径校验，非法路径或 glob 元字符会直接失败。
 
 ## 配置与约定
 
-- Vite+ 与 Vite 的版本由根 [pnpm-workspace.yaml](./pnpm-workspace.yaml) 的 catalog 锁定；Vitest、Oxlint、Oxfmt 随 `vite-plus` 捆绑，不单独在 catalog 中声明。新增直接依赖优先使用 `deps:add:*` 脚本。
+- Vite+ 与 Vite 的版本由根 [pnpm-workspace.yaml](./pnpm-workspace.yaml) 的 catalog 锁定；Vitest、Oxlint、Oxfmt 随 `vite-plus` 捆绑，不单独在 catalog 中声明。新增 app 依赖使用 `deps:add` / `deps:add:dev` 脚本。
 - `vite` 在 catalog 中等价于 `@voidzero-dev/vite-plus-core`（当前 8.x）：新增 Vite 插件时确认其 peer 范围覆盖 `^8`，并用 `vp why vite` 核对解析结果；`deps:check:peers` 会用严格模式再验证一次。
 - `vp run lint:config` 会按当前 Oxlint schema 校验规则名、严重级别、rule options、linter options 与 settings；升级 Vite+ 后先跑它，避免规则/选项被静默忽略。
 - 根 [vite.config.ts](./vite.config.ts) 只放 `fmt`，并引用 [tooling/lint](./tooling/lint/) 的模块化 lint 配置；`server` / `build` / `preview` 由 [tooling/build](./tooling/build/index.ts) 的 `createSharedConfig(mode)` 提供给各 app。

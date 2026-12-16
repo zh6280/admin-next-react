@@ -1,0 +1,120 @@
+name: Build & Deploy to COS
+
+# main 有新提交时运行 ready；通过后才构建并部署。也支持手动触发。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 部署只需读取仓库内容，不需要写回仓库。
+permissions:
+  contents: read
+
+# 同一分支只保留最新部署运行，避免旧提交覆盖新版本。
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # main 更新后先执行完整 ready 门禁；失败会阻止后续构建和部署。
+  ready:
+    name: Ready gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 从 .nvmrc 读取 Node 版本，避免工作流与项目版本配置重复维护。
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # 未指定 version 时，pnpm/action-setup 从根 package.json 的 packageManager 读取版本。
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      # 覆盖严格 peer 安装、格式与 lint、配置、packages、solution 类型检查和 tooling 测试。
+      - name: Install dependencies and run ready
+        run: |
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          pnpm exec vp run ready
+
+  # 只有 ready 成功后才能构建并部署。
+  deploy:
+    name: Build and deploy to COS
+    needs: ready
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.15.0"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "12.29.0"
+          run_install: false
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      # ready 已在上一个 job 通过；这里执行 app 的 production build。
+      - name: Install dependencies and build
+        run: |
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          pnpm exec vp run --filter "./apps/website/admin-react" --fail-if-no-match build
+
+      # 确认构建目录存在且包含入口文件，避免路径配置错误时继续部署。
+      - name: Verify build output
+        run: test -s apps/website/admin-react/dist/index.html
+
+      # 下载腾讯云 COS CLI。凭据不在此步骤中输出，也不写入仓库文件。
+      - name: Install coscli
+        run: |
+          curl --fail --location --silent --show-error \
+            https://cosbrowser.cloud.tencent.com/software/coscli/coscli-linux-amd64 \
+            --output coscli
+          chmod +x coscli
+          ./coscli --version
+
+      # 在 GitHub Settings → Secrets and variables → Actions 配置这四项 Secrets。
+      - name: Configure coscli
+        env:
+          SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          BUCKET: ${{ secrets.COS_BUCKET }}
+          REGION: ${{ secrets.COS_REGION }}
+        run: |
+          set -eu
+          for name in SECRET_ID SECRET_KEY BUCKET REGION; do
+            if [ -z "${!name}" ]; then
+              echo "Required COS configuration is missing: $name" >&2
+              exit 1
+            fi
+          done
+          ./coscli config set --secret_id "$SECRET_ID" --secret_key "$SECRET_KEY"
+          ./coscli config add -b "$BUCKET" -r "$REGION" -a deploy-bucket
+
+      # 同步构建产物到 COS 根目录。--delete 会删除目标位置已不存在于本地产物的文件。
+      - name: Sync build output to COS
+        run: ./coscli sync apps/website/admin-react/dist/ cos://deploy-bucket/ -r --delete --force

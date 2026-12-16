@@ -1,0 +1,51 @@
+name: PR Ready Check
+
+# 目标分支为 main 的 PR 创建、更新、重新打开或转为可评审时执行完整门禁。
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# 检查只需读取仓库内容。
+permissions:
+  contents: read
+
+# 同一 PR 有新提交时取消旧检查，确保最新提交重新通过门禁。
+concurrency:
+  group: pr-ready-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ready:
+    # 在 GitHub 分支规则中，将这个 job 状态检查设为必需项以阻止门禁失败的 PR 合并。
+    name: Ready gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 从 .nvmrc 读取 Node 版本，避免工作流与项目版本配置重复维护。
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # 未指定 version 时，pnpm/action-setup 从根 package.json 的 packageManager 读取版本。
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      # 执行最大门禁：严格 peer 安装、格式与 lint、配置、packages、solution 类型检查和 tooling 测试。
+      - name: Install dependencies and run ready
+        run: |
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          pnpm exec vp run ready
